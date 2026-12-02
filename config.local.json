@@ -1,0 +1,36 @@
+{
+  "performanceMode": "balanced",
+  "proxyMedia": true,
+  "exportDir": "/home/user/studio-app/exports",
+  "activeAiMode": "local",
+  "ollama": {
+    "endpoint": "http://localhost:11434",
+    "model": "llama3.2",
+    "contextLength": 8192,
+    "gpuLayers": -1,
+    "cpuThreads": 1
+  },
+  "externalProviders": {
+    "openai": {
+      "enabled": false,
+      "apiKey": "",
+      "model": "gpt-4o-mini"
+    },
+    "anthropic": {
+      "enabled": false,
+      "apiKey": "",
+      "model": "claude-3-5-sonnet-latest"
+    },
+    "gemini": {
+      "enabled": false,
+      "apiKey": "",
+      "model": "gemini-2.0-flash"
+    },
+    "openrouter": {
+      "enabled": false,
+      "apiKey": "",
+      "model": "meta-llama/llama-3.3-70b-instruct"
+    }
+  },
+  "selectedExternalProvider": "openai"
+}

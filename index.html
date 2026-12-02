@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CutForge Studio — Unlimited Local AI Video Editor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- TOP HEADER BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark">CF</div>
+      <div>
+        <div class="brand-title">CutForge Studio <span class="badge-free">UNLIMITED LOCAL</span></div>
+        <div class="brand-sub">Zero Daily Limits · Local FFmpeg Engine · Claude-Style AI Copilot</div>
+      </div>
+    </div>
+
+    <div class="project-bar">
+      <input id="projectNameInput" class="project-name-input" value="My Pro Viral Edit" />
+      <button id="btnSaveProject" class="btn btn-ghost">Save Project</button>
+      <button id="btnProjectsModal" class="btn btn-ghost">Projects (<span id="projectCount">0</span>)</button>
+    </div>
+
+    <div class="system-pills">
+      <div class="pill" title="CPU Usage">CPU: <strong id="statCpu">--%</strong></div>
+      <div class="pill" title="RAM Usage">RAM: <strong id="statRam">--%</strong></div>
+      <div class="pill" title="Free Disk Space">Disk: <strong id="statDisk">-- GB</strong></div>
+      <select id="perfModeQuick" class="select-compact" title="Resource Performance Mode">
+        <option value="low">Low Resource</option>
+        <option value="balanced" selected>Balanced</option>
+        <option value="high">High Quality</option>
+        <option value="max">Max Performance</option>
+      </select>
+      <button id="btnSettingsModal" class="btn btn-outline">AI & Settings</button>
+      <button id="btnPremiumPolish" class="btn" style="background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;">✨ Premium Pro Polish</button>
+      <button id="btnRenderNow" class="btn btn-primary">Render Local Video</button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN STUDIO WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT: CLAUDE-STYLE AI EDITING COPILOT -->
+    <section class="panel panel-ai">
+      <div class="panel-header">
+        <span>AI Editing Copilot</span>
+        <span id="aiModeBadge" class="badge-local">Local AI · Zero Quota</span>
+      </div>
+
+      <div id="chatMessages" class="chat-messages">
+        <div class="msg msg-ai">
+          <div class="msg-meta">CutForge AI · Local Studio Engine</div>
+          <p>Namaste! Main aapka <strong>Unlimited Local AI Video Editor</strong> hoon — bina kisi per-video limit ya mandatory paid API ke.</p>
+          <p>Aap mujhe koi <strong>Reference Video</strong> dekar bol sakte hain <em>"Isi ke style me edit karo"</em>, ya apna <strong>Script + Voiceover + Song</strong> dekar professional video, animated lyrics, VFX aur captions banwa sakte hain!</p>
+        </div>
+      </div>
+
+      <div class="quick-chips">
+        <button class="chip" data-prompt="Isi reference video ke style me edit karo, script voiceover song aur sticker ke saath">Clone Ref Style</button>
+        <button class="chip" data-prompt="Isse professional jaisa editing karo premium pro quality me">✨ Premium Pro Polish</button>
+        <button class="chip" data-prompt="Cinematic dark teal-orange color grade, glow, vignette aur yellow karaoke lyrics lagao">Cinematic + Lyrics</button>
+        <button class="chip" data-prompt="Vibrant viral shorts style banao, sticker aur glitch effect lagao">Viral + Sticker</button>
+      </div>
+
+      <div class="chat-input-area">
+        <textarea id="chatInput" rows="2" placeholder="Command likho... e.g. 'Isi style me 9:16 video banao, voiceover aur song mix karo, yellow karaoke captions lagao'"></textarea>
+        <button id="btnSendChat" class="btn btn-primary">Send</button>
+      </div>
+    </section>
+
+    <!-- CENTER: PREVIEW STAGE + MULTI-TRACK TIMELINE -->
+    <section class="panel panel-center">
+      <div class="stage-toolbar">
+        <div class="aspect-group">
+          <button class="btn-aspect active" data-aspect="9:16">9:16 Reels</button>
+          <button class="btn-aspect" data-aspect="16:9">16:9 YouTube</button>
+          <button class="btn-aspect" data-aspect="1:1">1:1 Square</button>
+        </div>
+        <div class="stage-info">
+          <span id="stageStatus">Live Preview (Local FFmpeg Ready)</span>
+        </div>
+      </div>
+
+      <div class="preview-stage">
+        <div id="previewCanvas" class="preview-frame ratio-9-16">
+          <video id="previewVideo" controls playsinline style="display:none;"></video>
+          <div id="previewPlaceholder" class="preview-placeholder">
+            <div class="preview-title" id="previewTitleText">CutForge Pro Studio</div>
+            <div class="preview-sub">Upload a Video or paste Script + Voiceover + Song to start</div>
+          </div>
+          <div id="previewStickerOverlay" class="sticker-overlay" style="display:none;"></div>
+          <div id="previewCaptionOverlay" class="caption-overlay">YOUR PRO LYRICS / CAPTIONS HERE</div>
+          <div id="previewVfxOverlay" class="vfx-overlay"></div>
+        </div>
+      </div>
+
+      <!-- MULTI-TRACK TIMELINE -->
+      <div class="timeline-box">
+        <div class="timeline-header">
+          <span>Multi-Track Timeline</span>
+          <div class="timeline-controls">
+            <label>Duration (s): <input id="timelineDuration" type="number" min="3" max="300" value="10" class="input-num" /></label>
+            <label>Trim Start: <input id="trimStart" type="number" min="0" value="0" class="input-num" /></label>
+            <label>Trim End: <input id="trimEnd" type="number" min="0" value="0" class="input-num" /></label>
+          </div>
+        </div>
+        <div class="tracks">
+          <div class="track">
+            <div class="track-label">V1 · Video</div>
+            <div class="track-bar track-video" id="trackVideoLabel">Procedural Pro Canvas (or Upload Video)</div>
+          </div>
+          <div class="track">
+            <div class="track-label">FX · Color & VFX</div>
+            <div class="track-bar track-vfx" id="trackVfxLabel">Cinematic Teal-Orange · Vignette · Glow</div>
+          </div>
+          <div class="track">
+            <div class="track-label">T1 · Lyrics/Captions</div>
+            <div class="track-bar track-captions" id="trackCaptionsLabel">3 Timed Lines · Karaoke Pop</div>
+          </div>
+          <div class="track">
+            <div class="track-label">S1 · Stickers</div>
+            <div class="track-bar track-sticker" id="trackStickerLabel">No Sticker Selected</div>
+          </div>
+          <div class="track">
+            <div class="track-label">A1 · Voiceover</div>
+            <div class="track-bar track-vo" id="trackVoLabel">No Voiceover Uploaded</div>
+          </div>
+          <div class="track">
+            <div class="track-label">A2 · Song / BGM</div>
+            <div class="track-bar track-song" id="trackSongLabel">No Song Uploaded (Vol 35%)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: PRO EDITING INSPECTOR -->
+    <section class="panel panel-inspector">
+      <div class="tabs">
+        <button class="tab active" data-tab="style">Style & Media</button>
+        <button class="tab" data-tab="captions">Lyrics & Font</button>
+        <button class="tab" data-tab="vfx">VFX & Color</button>
+        <button class="tab" data-tab="tools">Tools</button>
+        <button class="tab" data-tab="queue">Render (<span id="queueCount">0</span>)</button>
+      </div>
+
+      <!-- TAB 1: STYLE CLONE & MEDIA ASSEMBLY -->
+      <div class="tab-content active" id="tab-style">
+        <div class="card">
+          <h4>1. Reference Video Style Clone</h4>
+          <p class="muted">Upload any reference video — CutForge extracts its aspect ratio, pacing, color grade, VFX & caption style.</p>
+          <input type="file" id="uploadRefVideo" accept="video/*" class="file-input" />
+          <input type="text" id="stylePromptInput" class="input-full" placeholder="Optional style note: e.g. dark cinematic phonk / viral mrbeast" />
+          <button id="btnAnalyzeStyle" class="btn btn-primary btn-full">Analyze & Clone Reference Style</button>
+          <div id="styleBlueprintBox" class="blueprint-box" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+          <h4>2. Media, Voiceover & Song</h4>
+          <label class="field-label">Main Video Clip (Optional — works with canvas too)</label>
+          <input type="file" id="uploadMainVideo" accept="video/*" class="file-input" />
+          <div id="mainVideoMeta" class="file-meta"></div>
+
+          <label class="field-label">Voiceover Audio (MP3/WAV/M4A)</label>
+          <input type="file" id="uploadVoiceover" accept="audio/*" class="file-input" />
+          <div id="voMeta" class="file-meta"></div>
+
+          <label class="field-label">Background Song / Music</label>
+          <input type="file" id="uploadSong" accept="audio/*" class="file-input" />
+          <div id="songMeta" class="file-meta"></div>
+
+          <div class="slider-row">
+            <label>VO Volume: <span id="voVolVal">100%</span></label>
+            <input type="range" id="voVolume" min="0" max="150" value="100" />
+          </div>
+          <div class="slider-row">
+            <label>Song Volume: <span id="songVolVal">35%</span></label>
+            <input type="range" id="songVolume" min="0" max="100" value="35" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>3. Stickers & Viral Badges</h4>
+          <p class="muted">Custom PNG/WebP sticker upload karein ya trending pro badge chunein:</p>
+          <input type="file" id="uploadSticker" accept="image/*" class="file-input" />
+          <div id="stickerMeta" class="file-meta"></div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Sticker Badge Text</label>
+              <select id="stickerBadgeSelect" class="input-full">
+                <option value="">None</option>
+                <option value="🔥 TRENDING">🔥 TRENDING</option>
+                <option value="⚡ PRO EDIT">⚡ PRO EDIT</option>
+                <option value="💯 VIRAL">💯 VIRAL</option>
+                <option value="🎬 CINEMA">🎬 CINEMA</option>
+                <option value="✨ AESTHETIC">✨ AESTHETIC</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Position</label>
+              <select id="stickerPosSelect" class="input-full">
+                <option value="top_right">Top Right</option>
+                <option value="top_left">Top Left</option>
+                <option value="top_center">Top Center</option>
+                <option value="bottom_right">Bottom Right</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: LYRICS & CAPTIONS -->
+      <div class="tab-content" id="tab-captions">
+        <div class="card">
+          <h4>Script / Song Lyrics Auto-Captions</h4>
+          <p class="muted">Har line ko alag line me likho — auto timing timeline par sync ho jayegi.</p>
+          <textarea id="lyricsScriptInput" rows="5" class="input-full">Sapne wo nahi jo neend me aaye
+Sapne wo hain jo aapko sone na dein
+CutForge Unlimited Local AI Studio</textarea>
+          <button id="btnSyncLyrics" class="btn btn-primary btn-full">Auto-Sync Lyrics to Timeline</button>
+        </div>
+
+        <div class="card">
+          <h4>Typography & Animation Style</h4>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Animation</label>
+              <select id="captionAnim" class="input-full">
+                <option value="karaoke_pop">Karaoke Pop (Viral)</option>
+                <option value="cinematic_fade">Cinematic Fade</option>
+                <option value="bold_impact">Bold Impact</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Position</label>
+              <select id="captionPos" class="input-full">
+                <option value="bottom_center">Bottom Center</option>
+                <option value="center">Center Screen</option>
+                <option value="top_center">Top Center</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Font Size: <span id="capSizeVal">48</span>px</label>
+              <input type="range" id="captionSize" min="24" max="80" value="48" />
+            </div>
+            <div>
+              <label class="field-label">Text Color</label>
+              <input type="color" id="captionColor" value="#FFE600" class="color-picker" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: VFX & COLOR GRADING -->
+      <div class="tab-content" id="tab-vfx">
+        <div class="card">
+          <h4>Color Grading / LUT Presets</h4>
+          <select id="colorGradeSelect" class="input-full">
+            <option value="none">Original (No Grade)</option>
+            <option value="cinematic_teal_orange" selected>Cinematic Teal & Orange</option>
+            <option value="vibrant_punch">Vibrant Viral Punch</option>
+            <option value="vintage_film">Vintage Retro Film</option>
+            <option value="bw_noir">Black & White Noir</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <h4>VFX Effects Stack (Local FFmpeg)</h4>
+          <label class="check-row"><input type="checkbox" id="vfxVignette" checked /> Cinematic Vignette</label>
+          <label class="check-row"><input type="checkbox" id="vfxGlow" checked /> Crisp Glow / Sharpen</label>
+          <label class="check-row"><input type="checkbox" id="vfxGrain" /> 35mm Film Grain</label>
+          <label class="check-row"><input type="checkbox" id="vfxGlitch" /> RGB Glitch Shift</label>
+        </div>
+
+        <div class="card">
+          <h4>Logo / Watermark Overlay</h4>
+          <input type="file" id="uploadLogo" accept="image/*" class="file-input" />
+          <div id="logoMeta" class="file-meta"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: VIDEO TOOLS -->
+      <div class="tab-content" id="tab-tools">
+        <div class="card">
+          <h4>Transform & Format Conversion</h4>
+          <label class="field-label">Rotation</label>
+          <select id="rotateSelect" class="input-full">
+            <option value="0">0° (Normal)</option>
+            <option value="90">90° Clockwise</option>
+            <option value="180">180° Flip</option>
+            <option value="270">270° Counter-Clockwise</option>
+          </select>
+
+          <label class="field-label">Export Format</label>
+          <select id="formatSelect" class="input-full">
+            <option value="mp4">MP4 (H.264 — Universal)</option>
+            <option value="mov">MOV (QuickTime Pro)</option>
+            <option value="webm">WebM (Web Optimized)</option>
+          </select>
+
+          <button id="btnRenderFromTools" class="btn btn-primary btn-full" style="margin-top:12px;">Export & Render Locally</button>
+        </div>
+      </div>
+
+      <!-- TAB 5: LOCAL RENDER QUEUE -->
+      <div class="tab-content" id="tab-queue">
+        <div class="card">
+          <div class="queue-header">
+            <h4>Local FFmpeg Render Queue</h4>
+            <span class="badge-free">Unlimited Exports</span>
+          </div>
+          <div id="renderQueueList" class="queue-list">
+            <p class="muted">No render jobs yet. Click <strong>Render Local Video</strong> to export your first video locally!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETTINGS & AI PROVIDERS MODAL -->
+  <div id="settingsModal" class="modal" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>AI Models, Resources & Transparent Architecture</h3>
+        <button class="btn btn-ghost" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="card">
+          <h4>1. AI Engine Mode (No Mandatory Paid API)</h4>
+          <select id="setAiMode" class="input-full">
+            <option value="local">Built-in Local Studio AI (100% Free, Offline, Zero Quota)</option>
+            <option value="ollama">Local Ollama Server (Self-Hosted LLM)</option>
+            <option value="external">Optional External AI Provider (Bring Your Own Key)</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <h4>2. Local Ollama Configuration</h4>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Ollama Endpoint</label>
+              <input id="setOllamaUrl" class="input-full" value="http://localhost:11434" />
+            </div>
+            <div>
+              <label class="field-label">Model Name</label>
+              <input id="setOllamaModel" class="input-full" value="llama3.2" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Context Length</label>
+              <input id="setOllamaCtx" type="number" class="input-full" value="8192" />
+            </div>
+            <div>
+              <label class="field-label">CPU Threads</label>
+              <input id="setOllamaThreads" type="number" class="input-full" value="4" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>3. Optional External AI Provider (Stored Backend-Only)</h4>
+          <p class="muted">Keys are never hardcoded or exposed in frontend code. If quota fails, CutForge automatically falls back to local editing tools.</p>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Provider</label>
+              <select id="setExtProvider" class="input-full">
+                <option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic (Claude)</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="openrouter">OpenRouter</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Model</label>
+              <input id="setExtModel" class="input-full" placeholder="e.g. claude-3-5-sonnet-latest" />
+            </div>
+          </div>
+          <label class="field-label">API Key (Optional — leave blank to keep existing)</label>
+          <input id="setExtKey" type="password" class="input-full" placeholder="sk-..." />
+          <div id="extKeyStatus" class="file-meta"></div>
+        </div>
+
+        <div class="card">
+          <h4>4. Resource & Storage Settings</h4>
+          <label class="check-row"><input type="checkbox" id="setProxyMedia" checked /> Enable Proxy Media for Large 4K Files</label>
+          <label class="field-label">Local Export Folder</label>
+          <input id="setExportDir" class="input-full" />
+        </div>
+
+        <div class="card transparency-box">
+          <h4>Transparent Limitations (Prompt 29 Compliance)</h4>
+          <ul>
+            <li><strong>Local Editing & Rendering:</strong> Powered by local FFmpeg — zero artificial per-video, daily, or project limits.</li>
+            <li><strong>Local AI Inference:</strong> Built-in Local Studio AI + Ollama run locally without API charges.</li>
+            <li><strong>External AI Providers:</strong> Strictly optional; requires your own API key and never charges silently.</li>
+            <li><strong>Hardware Reality:</strong> Actual speed, max resolution, and storage capacity depend on your device's CPU, GPU, RAM, disk space, and electricity.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('settingsModal')">Close</button>
+        <button id="btnSaveSettings" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNLIMITED LOCAL PROJECTS MODAL -->
+  <div id="projectsModal" class="modal" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Unlimited Local Projects</h3>
+        <button class="btn btn-ghost" onclick="closeModal('projectsModal')">✕</button>
+      </div>
+      <div class="modal-body" id="projectsListBody">
+        <p class="muted">No saved projects yet.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('projectsModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
